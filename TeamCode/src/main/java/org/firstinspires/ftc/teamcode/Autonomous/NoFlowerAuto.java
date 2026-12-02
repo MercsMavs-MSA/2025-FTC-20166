@@ -14,12 +14,14 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import static com.pedropathing.ivy.pedro.PedroCommands.hold;
 
+import com.qualcomm.hardware.rev.RevBlinkinLedDriver;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.Configurables;
 import org.firstinspires.ftc.teamcode.DriveTestPedro;
 import org.firstinspires.ftc.teamcode.RobotConstants;
+import org.firstinspires.ftc.teamcode.Subsystems.SubSystemBlinkIn;
 import org.firstinspires.ftc.teamcode.Subsystems.SubSystemShooter;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
@@ -28,6 +30,7 @@ public class NoFlowerAuto extends LinearOpMode {
 
     private Follower follower;
     private SubSystemShooter subShooter;
+    private SubSystemBlinkIn subBlinkin;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -45,7 +48,7 @@ public class NoFlowerAuto extends LinearOpMode {
     public Command autoRoutine() {
         return sequential(
                 follow(follower, park2()),
-//                Commands.waitUntil(() -> subShooter.isReady),
+                Commands.waitUntil(() -> subShooter.isReady),
                 Commands.instant(() -> subShooter.gateControl(0, false)),
                 Commands.instant(() -> subShooter.gateControl(1, false)),
                 Commands.waitMs(RobotConstants.ShooterConstants.intakeWait),
@@ -63,11 +66,14 @@ public class NoFlowerAuto extends LinearOpMode {
         follower.setPose(start);
         follower.update();
         subShooter = new SubSystemShooter(hardwareMap);
+        subBlinkin = new SubSystemBlinkIn(hardwareMap);
 
         while (opModeInInit()) {
             updateInitialSettings();
+            subBlinkin.setPattern(RevBlinkinLedDriver.BlinkinPattern.BLACK);
             telemetry.addData("Alliance", alliance);
             telemetry.update();
+            subShooter.setFlowerArm(true);
         }
 
         schedule(autoRoutine());

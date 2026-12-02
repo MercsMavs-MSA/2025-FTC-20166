@@ -163,8 +163,6 @@ public class DriveTestPedro extends LinearOpMode {
             flywheelStallAlarm.reset();
             intakeshootergate.reset();
 
-            subShooter.setFlowerArm(true);
-
             telemetry.addData("Alliance", alliance.toString());
             telemetry.addData("Starting position", robotString);
 
@@ -209,8 +207,12 @@ public class DriveTestPedro extends LinearOpMode {
                 subShooter.gateControl(1, true);
             }
 
-            if (gamepad2.b) {
+            if (gamepad2.b || gamepad1.b) {
                 tracking = true;
+            }
+
+            if (gamepad1.right_trigger_pressed && gamepad1.left_trigger_pressed && gamepad1.a) {
+                follower.setPose(RobotConstants.PositionConstants.noFlowerCorner);
             }
 
             subShooter.setFlowerArm(!gamepad2.a);

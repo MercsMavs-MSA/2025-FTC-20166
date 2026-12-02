@@ -26,6 +26,7 @@ public class RobotConstants {
         public static Pose flowerStart = factory.of(60.5, 135.1, 90);
         public static Pose noFlowerPark = factory.of(12.8, 92.8, 270);
         public static Pose flowerPark = factory.of(13.3, 121.2, 90);
+        public static Pose noFlowerCorner = factory.of(10.5, 8.4, 0);
     }
 
     public static class ShooterConstants {
@@ -39,13 +40,13 @@ public class RobotConstants {
         public static double gateTwoDown = 57;
         public static double cornerPosition = 100;
         public static double closePosition = 50;
-        public static double closeVel = 3067;
-        public static double cornerVel = 3333;
+        public static double closeVel = 2967;
+        public static double cornerVel = 3283;
         public static double farDist = 62.71;
 
-        public static double flowerArmRightUp = 0.66;
+        public static double flowerArmRightUp = 0.56;
         public static double flowerArmRightDown = 0.16;
-        public static double flowerArmLeftUp = 0.4;
+        public static double flowerArmLeftUp = 0.5;
         public static double flowerArmLeftDown = 0.9;
 
         public static double intakeWait = 400; // In milliseconds
