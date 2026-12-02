@@ -5,6 +5,7 @@ import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.teamcode.DriveTest;
 import org.firstinspires.ftc.teamcode.DriveTestPedro;
 import org.firstinspires.ftc.teamcode.RobotConstants;
 import org.firstinspires.ftc.teamcode.Utilities.ZoneDetector;
@@ -20,7 +21,7 @@ public class SubSystemLimelight {
         limelight.start();
     }
 
-    public boolean canShoot(ZoneDetector pentagon, DriveTestPedro.allianceColors alliance) {
+    public boolean canShootOld(ZoneDetector pentagon, DriveTestPedro.allianceColors alliance) {
         LLResult result = limelight.getLatestResult();
         if (pentagon == null) {return false;}
         if (result == null || !result.isValid()) {return true;} //I would rather the robot shoot if the limelight drops out than die
@@ -43,5 +44,15 @@ public class SubSystemLimelight {
         }
 
         return detected;
+    }
+
+    public void switchPipeline(DriveTestPedro.allianceColors alliance) {
+        if (alliance == DriveTestPedro.allianceColors.RED) {limelight.pipelineSwitch(0);} else if (alliance == DriveTestPedro.allianceColors.BLUE) {limelight.pipelineSwitch(1);}
+    }
+
+    public boolean canShoot() {
+        LLResult result = limelight.getLatestResult();
+        if (result.getStaleness() > 100) {return true;}
+        return (result.isValid());
     }
 }

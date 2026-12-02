@@ -33,9 +33,9 @@ public class FlowerAuto extends LinearOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = RobotConstants.PositionConstants.flowerStart;
-    private final Pose start2 = poseFactory.of(60.5, 126.1, 90);
-    private final Pose park = RobotConstants.PositionConstants.flowerPark;
+    private final Pose flowerStart = RobotConstants.PositionConstants.flowerStart;
+    private final Pose flowerStart2 = poseFactory.of(60.5, 126.1, 90);
+    private final Pose flowerPark = RobotConstants.PositionConstants.flowerPark;
 
     private DriveTestPedro.allianceColors alliance = DriveTestPedro.allianceColors.RED;
 
@@ -46,15 +46,15 @@ public class FlowerAuto extends LinearOpMode {
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                follow(follower, park2()),
+                follow(follower, flowerPark2()),
                 Commands.waitUntil(() -> subShooter.isReady),
                 Commands.instant(() -> subShooter.gateControl(0, false)),
                 Commands.instant(() -> subShooter.gateControl(1, false)),
                 Commands.waitMs(RobotConstants.ShooterConstants.intakeWait),
                 Commands.instant(() -> subShooter.setIntakePower(Configurables.shootingIntakePower)),
                 Commands.waitMs(2500),
-                follow(follower, park()),
-                hold(follower, park)
+                follow(follower, flowerPark()),
+                hold(follower, flowerPark)
         );
     }
 
@@ -62,7 +62,7 @@ public class FlowerAuto extends LinearOpMode {
     public void runOpMode() {
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
-        follower.setPose(start);
+        follower.setPose(flowerStart);
         follower.update();
         subShooter = new SubSystemShooter(hardwareMap);
         subBlinkin = new SubSystemBlinkIn(hardwareMap);
@@ -97,10 +97,10 @@ public class FlowerAuto extends LinearOpMode {
         blackboard.put("Alliance", alliance);
     }
 
-    public Path park() {
-        return Paths.line(start2, park).constant(park);
+    public Path flowerPark() {
+        return Paths.line(flowerStart2, flowerPark).constant(flowerPark);
     }
-    public Path park2() {
-        return Paths.line(start, start2).constant(start2);
+    public Path flowerPark2() {
+        return Paths.line(flowerStart, flowerStart2).constant(flowerStart2);
     }
 }

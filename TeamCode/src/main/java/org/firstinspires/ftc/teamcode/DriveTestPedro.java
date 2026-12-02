@@ -169,6 +169,8 @@ public class DriveTestPedro extends LinearOpMode {
             telemetry.update();
         }
 
+        subLL.switchPipeline(alliance);
+
         while (opModeIsActive())
         {
             updatePose();

@@ -15,4 +15,5 @@ public class Configurables {
     public static double flowerArmRightDown = 0;
     public static double flowerArmLeftUp = 0;
     public static double flowerArmLeftDown = 0;
+    public static double autoWait = 0;
 }
