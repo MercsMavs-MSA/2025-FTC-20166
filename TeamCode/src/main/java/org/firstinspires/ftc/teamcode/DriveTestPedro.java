@@ -21,11 +21,15 @@ import org.firstinspires.ftc.teamcode.Utilities.GeneralUtils;
 import org.firstinspires.ftc.teamcode.Utilities.ZoneDetector;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
+import java.io.CharArrayWriter;
+
 @TeleOp
 //@Disabled
 public class DriveTestPedro extends LinearOpMode {
     private ElapsedTime flywheelStallAlarm = new ElapsedTime();
     private ElapsedTime intakeshootergate = new ElapsedTime();
+
+    private GoBildaPinpointDriver pp;
 //    private DistanceSensor bd1;
     private int HC1 = 0;
     boolean stalled = false;
@@ -89,6 +93,8 @@ public class DriveTestPedro extends LinearOpMode {
         blinkIn = new SubSystemBlinkIn(hardwareMap);
         subLL = new SubSystemLimelight(hardwareMap);
         follower = Constants.create(hardwareMap);
+
+        pp = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
 
 //        bd1 = hardwareMap.get(DistanceSensor.class, "bd1");
     }
@@ -235,6 +241,7 @@ public class DriveTestPedro extends LinearOpMode {
             panelsTelemetry.addData("flywheel velocity (rpm)", subShooter.getVelocityRPM());
             panelsTelemetry.addData("flywheel speed", subShooter.targetVelocity);
             panelsTelemetry.addData("DTG", subShooter.dtg);
+            panelsTelemetry.addData("Pinpoint Status", pp.getDeviceStatus().toString());
 //            panelsTelemetry.addData("Distance", bd1.getDistance(DistanceUnit.MM));
             panelsTelemetry.addData("HC1", HC1);
             panelsTelemetry.addLine("");
