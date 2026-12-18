@@ -10,6 +10,7 @@ public class Configurables {
     public static double intakePower = 1;
     public static double shootingIntakePower = 0.5;
     public static double targetingP = 0.016;
+    public static double targetingPLL = 0.1;
     public static double autoWait = 2000;
     public static double glitchFilter = 148;
 

@@ -11,6 +11,7 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.teamcode.Subsystems.SubSystemBlinkIn;
 import org.firstinspires.ftc.teamcode.Subsystems.SubSystemLimelight;
 import org.firstinspires.ftc.teamcode.Subsystems.SubSystemShooter;
@@ -200,6 +201,7 @@ public class DriveTestPedro extends LinearOpMode {
             }
 
             currentGoal = whichPentagon();
+            Position detectedHive = subLL.hiveTrackerProto();
 
             if (currentGoal != null) {
                 targetHeading = GeneralUtils.getPointsHeading(currentGoal.x(), currentGoal.y(), robotPose.x(), robotPose.y()) - Math.PI;
@@ -208,7 +210,7 @@ public class DriveTestPedro extends LinearOpMode {
             targetingErrorPinPoint = (Math.toDegrees(targetHeading) - Math.toDegrees(robotPose.heading()));
             targetingErrorPinPoint = GeneralUtils.wrapRange(targetingErrorPinPoint, 180);
 
-            subShooter.updateFlywheel(robotPose, currentGoal, manual);
+            subShooter.updateFlywheel((fallback ? new Pose(0,0) : robotPose), (fallback ? new Pose(detectedHive.y, detectedHive.x) : currentGoal), manual);
 
 //            canshoot = subLL.canShoot(currentPent, alliance);
 
@@ -286,7 +288,7 @@ public class DriveTestPedro extends LinearOpMode {
                             ManualDrive.fieldCentric(
                                     -gamepad1.left_stick_y,
                                     -gamepad1.left_stick_x,
-                                    (tracking ? (fallback ? -subLL.hiveTrackerProto().y * Configurables.targetingP : targetingErrorPinPoint * Configurables.targetingP) : -gamepad1.right_stick_x),
+                                    (tracking ? (fallback ? -detectedHive.y * Configurables.targetingPLL : targetingErrorPinPoint * Configurables.targetingP) : -gamepad1.right_stick_x),
                                     robotPose.heading()
                             )
                     );
