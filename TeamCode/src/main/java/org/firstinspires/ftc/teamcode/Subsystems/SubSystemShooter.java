@@ -12,6 +12,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.Configurables;
 import org.firstinspires.ftc.teamcode.RobotConstants;
 import org.firstinspires.ftc.teamcode.Utilities.GeneralUtils;
+import org.firstinspires.ftc.teamcode.Utilities.LERP;
 
 public class SubSystemShooter {
     private DcMotorEx flywheel;
@@ -53,9 +54,9 @@ public class SubSystemShooter {
     public void setIntakeVelocityRPM(double velocity) {intakeMotor.setVelocity(velocity / 60 * 28);}
     public void setIntakePower(double power) {intakeMotor.setPower(power);}
 
-    public void setFlowerArm(boolean up) {
-        armLeft.setPosition(up ? RobotConstants.ShooterConstants.flowerArmLeftUp : RobotConstants.ShooterConstants.flowerArmLeftDown);
-        armRight.setPosition(up ? RobotConstants.ShooterConstants.flowerArmRightUp : RobotConstants.ShooterConstants.flowerArmRightDown);
+    public void setFlowerArm(boolean up, boolean nudge) {
+        armLeft.setPosition((up ? RobotConstants.ShooterConstants.flowerArmLeftUp : RobotConstants.ShooterConstants.flowerArmLeftDown) - (nudge ? 0.04 : 0));
+        armRight.setPosition((up ? RobotConstants.ShooterConstants.flowerArmRightUp : RobotConstants.ShooterConstants.flowerArmRightDown) + (nudge ? 0.04 : 0));
 //        armLeft.setPosition(up ? Configurables.flowerArmLeftUp : Configurables.flowerArmLeftDown);
 //        armRight.setPosition(up ? Configurables.flowerArmRightUp : Configurables.flowerArmRightDown);
     }
@@ -109,22 +110,31 @@ public class SubSystemShooter {
 //                RobotConstants.ShooterConstants.rightGateLERP.interpolated((up) ? 37 : 20)) / 100);
     }
 
-    public void updateFlywheel(Pose robotPose, Pose goal) {
-        double dtg = (goal == null) ? 35 : GeneralUtils.getPointsDistance(goal.x(), goal.y(), robotPose.x(), robotPose.y());
-        double speed = RobotConstants.ShooterConstants.velocityLERP.interpolated(dtg);
+    public void positionControl(double pos) {
+        angleLeft.setPosition(RobotConstants.ShooterConstants.servoOneLERP.interpolated(pos));
+        angleRight.setPosition(RobotConstants.ShooterConstants.servoTwoLERP.interpolated(pos));
+    }
 
-        targetVelocity = speed;
+    public void updateFlywheel(Pose robotPose, Pose goal, boolean inManual) {
+        LERP velocityLERP = new LERP(RobotConstants.ShooterConstants.nearDist, Configurables.minVelocity, RobotConstants.ShooterConstants.farDist, Configurables.maxVelocity, false);
+        LERP positionLERP = new LERP(RobotConstants.ShooterConstants.nearDist, Configurables.minPosition, RobotConstants.ShooterConstants.farDist, Configurables.maxPosition, true);
+        double dtg;
+
+        if (inManual) {
+            dtg = Configurables.tunerDTG;
+        }
+        else {
+            dtg = (goal == null) ? 35 : GeneralUtils.getPointsDistance(goal.x(), goal.y(), robotPose.x(), robotPose.y());
+        }
 
         this.dtg = dtg;
 
-        setBangBangRPM(speed);
+        targetVelocity = velocityLERP.interpolated(dtg);
 
-        angleLeft.setPosition(RobotConstants.ShooterConstants.servoOneLERP.interpolated(RobotConstants.ShooterConstants.positionLERP.interpolated(dtg)));
-        angleRight.setPosition(RobotConstants.ShooterConstants.servoTwoLERP.interpolated(RobotConstants.ShooterConstants.positionLERP.interpolated(dtg)));
+        setBangBangRPM(targetVelocity);
+        isReady = (Math.abs(getVelocityRPM() - targetVelocity) <= 50);
 
-//        angleLeft.setPosition(RobotConstants.ShooterConstants.servoOneLERP.interpolated(Configurables.position));
-//        angleRight.setPosition(RobotConstants.ShooterConstants.servoTwoLERP.interpolated(Configurables.position));
-
-        isReady = (Math.abs(getVelocityRPM() - speed) <= 50);
+        angleLeft.setPosition(RobotConstants.ShooterConstants.servoOneLERP.interpolated(positionLERP.interpolated(dtg)));
+        angleRight.setPosition(RobotConstants.ShooterConstants.servoTwoLERP.interpolated(positionLERP.interpolated(dtg)));
     }
 }

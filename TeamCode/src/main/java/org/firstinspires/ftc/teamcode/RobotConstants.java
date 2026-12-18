@@ -19,14 +19,14 @@ public class RobotConstants {
 //        public static Pose audienceGoal = factory.of(57.8, 54, 90);
         public static Pose flowerGoal = factory.of(58.45, 92.2, 90);
         public static Pose noFlowerGoal = factory.of(58.45, 53.3, 90);
-//        public static Pose farGoal = factory.of(52.8, 91.8, 270);
-        public static Pose audienceStart = factory.of(8.5,9.5, 0);
-        public static Pose farStart = factory.of(8.5, 134.5, 0);
         public static Pose noFlowerStart = factory.of(58.5, 10, 270);
         public static Pose flowerStart = factory.of(60.5, 135.1, 90);
-        public static Pose noFlowerPark = factory.of(12.8, 92.8, 270);
-        public static Pose flowerPark = factory.of(13.3, 121.2, 90);
+        public static Pose noFlowerPark = factory.of(16.3, 92.8, 270);
+        public static Pose flowerPark = factory.of(16.3, 121.2, 90);
         public static Pose noFlowerCorner = factory.of(10.5, 8.4, 0);
+
+        public static Pose flowerIntake = factory.of(51.84, 128.54, 90);
+        public static Pose flowerPrepare = factory.of(51.84, 117.8, 90);
     }
 
     public static class ShooterConstants {
@@ -34,15 +34,16 @@ public class RobotConstants {
         public static double servoTwoUp = 0.01;
         public static double servoOneDown = 0.26;
         public static double servoTwoDown = 0.72;
-        public static double gateOneUp = 31.5;
-        public static double gateTwoUp = 35;
+        public static double gateOneUp = 28.245;
+        public static double gateTwoUp = 31.59;
         public static double gateOneDown = 52.5;
         public static double gateTwoDown = 57;
-        public static double cornerPosition = 100;
-        public static double closePosition = 50;
-        public static double closeVel = 2967;
-        public static double cornerVel = 3283;
-        public static double farDist = 62.71;
+        public static double cornerPosition = 92; //92
+        public static double closePosition = 45; //45
+        public static double closeVel = 3150; //3150
+        public static double cornerVel = 3500; //3500
+        public static double farDist = 53.26; //57.3
+        public static double nearDist = 18.25; //18.25
 
         public static double flowerArmRightUp = 0.56;
         public static double flowerArmRightDown = 0.16;
@@ -54,7 +55,7 @@ public class RobotConstants {
         private static List<Pose> constructRedAudiencePentagonPoints() {
             List<Pose> redAudiencePentagonPoints = new ArrayList<>();
 
-            redAudiencePentagonPoints.add(new Pose(0,0));
+            redAudiencePentagonPoints.add(new Pose(-18,0));
             redAudiencePentagonPoints.add(new Pose(22.6, 35.4));
             redAudiencePentagonPoints.add(new Pose(69.8, 35.4));
             redAudiencePentagonPoints.add(new Pose(90,0));
@@ -65,7 +66,7 @@ public class RobotConstants {
         private static List<Pose> constructRedFarPentagonPoints() {
             List<Pose> redFarPentagonPoints = new ArrayList<>();
 
-            redFarPentagonPoints.add(new Pose(0, 144.0));
+            redFarPentagonPoints.add(new Pose(-18, 144.0));
             redFarPentagonPoints.add(new Pose(22.6, 108.6));
             redFarPentagonPoints.add(new Pose(69.8, 108.6));
             redFarPentagonPoints.add(new Pose(90.0, 144.0));

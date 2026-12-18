@@ -9,8 +9,10 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import com.pedropathing.math.Pose;
 import com.pedropathing.follower.Follower;
+import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.Subsystems.SubSystemBlinkIn;
 import org.firstinspires.ftc.teamcode.Subsystems.SubSystemLimelight;
 import org.firstinspires.ftc.teamcode.Subsystems.SubSystemShooter;
@@ -24,8 +26,11 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 public class DriveTestPedro extends LinearOpMode {
     private ElapsedTime flywheelStallAlarm = new ElapsedTime();
     private ElapsedTime intakeshootergate = new ElapsedTime();
+//    private DistanceSensor bd1;
+    private int HC1 = 0;
     boolean stalled = false;
     double flywheelCurrent = 0;
+    boolean robotCentric = false;
     private TelemetryManager panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
     private DrawRobot drawUtil = new DrawRobot();
     private SubSystemShooter subShooter;
@@ -45,7 +50,7 @@ public class DriveTestPedro extends LinearOpMode {
     private Follower follower = null;
     private boolean posGoodFromAuto = false;
     private boolean allGoodFromAuto = false;
-    private String autoString;
+    private boolean manual;
 //    private boolean canshoot = false;
     public enum allianceColors {
         RED,
@@ -84,6 +89,8 @@ public class DriveTestPedro extends LinearOpMode {
         blinkIn = new SubSystemBlinkIn(hardwareMap);
         subLL = new SubSystemLimelight(hardwareMap);
         follower = Constants.create(hardwareMap);
+
+//        bd1 = hardwareMap.get(DistanceSensor.class, "bd1");
     }
 
     public void sequenceShooting() {
@@ -91,7 +98,7 @@ public class DriveTestPedro extends LinearOpMode {
             intakeshootergate.reset();
         }
 
-        if (subShooter.isReady && !stalled && targetingError <= 5) {
+        if (subShooter.isReady && !stalled && ((targetingError <= 5) || manual)) {
             subShooter.gateControl(0, false);
             subShooter.gateControl(1, false);
 
@@ -176,16 +183,16 @@ public class DriveTestPedro extends LinearOpMode {
             updatePose();
             tracking = false;
 
+            manual = (gamepad2.left_bumper && gamepad2.right_bumper);
+
             if (!gamepad2.y) {
                 if (gamepad2.dpad_up) {
                     subShooter.setIntakePower(Configurables.intakePower);
                 } else if (gamepad2.dpad_down) {
                     subShooter.setIntakePower(-Configurables.intakePower);
                 } else {
-                    subShooter.setIntakePower(0);
+                    subShooter.setIntakePower(0.3);
                 }
-            } else if (gamepad2.y && (gamepad2.dpad_down || gamepad2.dpad_up)) {
-                subShooter.setIntakePower(0);
             }
 
             currentGoal = whichPentagon();
@@ -197,12 +204,18 @@ public class DriveTestPedro extends LinearOpMode {
             targetingError = (Math.toDegrees(targetHeading) - Math.toDegrees(robotPose.heading()));
             targetingError = GeneralUtils.wrapRange(targetingError, 180);
 
-            subShooter.updateFlywheel(robotPose, currentGoal);
+            subShooter.updateFlywheel(robotPose, currentGoal, manual);
 
 //            canshoot = subLL.canShoot(currentPent, alliance);
 
-            if (currentGoal != null && gamepad2.y) {
-                tracking = true;
+//            if (bd1.getDistance(DistanceUnit.MM) >= Configurables.glitchFilter) {
+//                HC1++;
+//            } else {
+//                HC1 = 0;
+//            }
+
+            if (((currentGoal != null) || manual) && gamepad2.y) {
+                tracking = !manual;
                 sequenceShooting();
             } else {
                 subShooter.gateControl(0, true);
@@ -217,17 +230,21 @@ public class DriveTestPedro extends LinearOpMode {
                 follower.setPose(RobotConstants.PositionConstants.noFlowerCorner);
             }
 
-            subShooter.setFlowerArm(!gamepad2.a);
+            subShooter.setFlowerArm(!gamepad2.a, gamepad2.right_trigger_pressed);
 
             panelsTelemetry.addData("flywheel velocity (rpm)", subShooter.getVelocityRPM());
             panelsTelemetry.addData("flywheel speed", subShooter.targetVelocity);
             panelsTelemetry.addData("DTG", subShooter.dtg);
+//            panelsTelemetry.addData("Distance", bd1.getDistance(DistanceUnit.MM));
+            panelsTelemetry.addData("HC1", HC1);
             panelsTelemetry.addLine("");
             panelsTelemetry.addData("x", robotPose.x());
             panelsTelemetry.addData("y", robotPose.y());
             panelsTelemetry.addData("heading", Math.toDegrees(robotPose.heading()));
 
-            drawUtil.drawRobot(robotPose.x(), robotPose.y(), robotPose.heading(), goalPose1, goalPose2);
+            int highlighted;
+            if (currentGoal == null) {highlighted = 0;} else if (currentGoal.equals(goalPose1)) {highlighted = 1;} else if (currentGoal.equals(goalPose2)) {highlighted = 2;} else {highlighted = 0;}
+            drawUtil.drawRobot(robotPose.x(), robotPose.y(), robotPose.heading(), goalPose1, goalPose2, highlighted);
 
             panelsTelemetry.update();
 
@@ -236,6 +253,7 @@ public class DriveTestPedro extends LinearOpMode {
 //            telemetry.addData("LL IDS", subLL.listThem());
             telemetry.addData("Robot Heading", Math.toDegrees(robotPose.heading()));
             telemetry.addData("Target Heading", Math.toDegrees(targetHeading));
+//            telemetry.addData("Distance", bd1.getDistance(DistanceUnit.MM));
             telemetry.addData("Target error", targetingError);
             telemetry.addData("DTG", subShooter.dtg);
             telemetry.addData("Tracking", tracking);
@@ -250,11 +268,13 @@ public class DriveTestPedro extends LinearOpMode {
 
             updateTelemetry(telemetry);
 
+            if (gamepad1.yWasPressed()) {robotCentric = !robotCentric;}
+
             updateBlinkin();
             monitorMotors();
 
             if (!gamepad1.y) {
-                if (gamepad1.right_bumper) {
+                if (robotCentric) {
                     follower.manual(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
                 } else {
                     follower.manual(
