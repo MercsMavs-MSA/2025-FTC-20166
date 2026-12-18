@@ -9,10 +9,8 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import com.pedropathing.math.Pose;
 import com.pedropathing.follower.Follower;
-import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.Subsystems.SubSystemBlinkIn;
 import org.firstinspires.ftc.teamcode.Subsystems.SubSystemLimelight;
 import org.firstinspires.ftc.teamcode.Subsystems.SubSystemShooter;
@@ -20,8 +18,6 @@ import org.firstinspires.ftc.teamcode.Utilities.DrawRobot;
 import org.firstinspires.ftc.teamcode.Utilities.GeneralUtils;
 import org.firstinspires.ftc.teamcode.Utilities.ZoneDetector;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-
-import java.io.CharArrayWriter;
 
 @TeleOp
 //@Disabled
@@ -49,12 +45,13 @@ public class DriveTestPedro extends LinearOpMode {
     private ZoneDetector currentPent;
     private Pose currentGoal;
     private double targetHeading; // in radians
-    private double targetingError;
+    private double targetingErrorPinPoint;
     private boolean tracking = false;
     private Follower follower = null;
     private boolean posGoodFromAuto = false;
     private boolean allGoodFromAuto = false;
     private boolean manual;
+    private boolean fallback;
 //    private boolean canshoot = false;
     public enum allianceColors {
         RED,
@@ -104,7 +101,7 @@ public class DriveTestPedro extends LinearOpMode {
             intakeshootergate.reset();
         }
 
-        if (subShooter.isReady && !stalled && ((targetingError <= 5) || manual)) {
+        if (subShooter.isReady && !stalled && ((targetingErrorPinPoint <= 5) || manual)) {
             subShooter.gateControl(0, false);
             subShooter.gateControl(1, false);
 
@@ -189,7 +186,8 @@ public class DriveTestPedro extends LinearOpMode {
             updatePose();
             tracking = false;
 
-            manual = (gamepad2.left_bumper && gamepad2.right_bumper);
+            fallback = (gamepad2.left_bumper && gamepad2.right_bumper && gamepad2.right_trigger_pressed);
+            manual = (gamepad2.left_bumper && gamepad2.right_bumper) && !fallback;
 
             if (!gamepad2.y) {
                 if (gamepad2.dpad_up) {
@@ -207,8 +205,8 @@ public class DriveTestPedro extends LinearOpMode {
                 targetHeading = GeneralUtils.getPointsHeading(currentGoal.x(), currentGoal.y(), robotPose.x(), robotPose.y()) - Math.PI;
             }
 
-            targetingError = (Math.toDegrees(targetHeading) - Math.toDegrees(robotPose.heading()));
-            targetingError = GeneralUtils.wrapRange(targetingError, 180);
+            targetingErrorPinPoint = (Math.toDegrees(targetHeading) - Math.toDegrees(robotPose.heading()));
+            targetingErrorPinPoint = GeneralUtils.wrapRange(targetingErrorPinPoint, 180);
 
             subShooter.updateFlywheel(robotPose, currentGoal, manual);
 
@@ -261,7 +259,7 @@ public class DriveTestPedro extends LinearOpMode {
             telemetry.addData("Robot Heading", Math.toDegrees(robotPose.heading()));
             telemetry.addData("Target Heading", Math.toDegrees(targetHeading));
 //            telemetry.addData("Distance", bd1.getDistance(DistanceUnit.MM));
-            telemetry.addData("Target error", targetingError);
+            telemetry.addData("Target error", targetingErrorPinPoint);
             telemetry.addData("DTG", subShooter.dtg);
             telemetry.addData("Tracking", tracking);
             telemetry.addData("In Trapezoid", (currentPent != null ? "Yes" : "No"));
@@ -288,7 +286,7 @@ public class DriveTestPedro extends LinearOpMode {
                             ManualDrive.fieldCentric(
                                     -gamepad1.left_stick_y,
                                     -gamepad1.left_stick_x,
-                                    (tracking ? targetingError * Configurables.targetingP : -gamepad1.right_stick_x),
+                                    (tracking ? (fallback ? -subLL.hiveTrackerProto().y * Configurables.targetingP : targetingErrorPinPoint * Configurables.targetingP) : -gamepad1.right_stick_x),
                                     robotPose.heading()
                             )
                     );
